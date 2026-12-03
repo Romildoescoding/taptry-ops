@@ -245,7 +245,13 @@ app.post("/ingest/v1/sheet-updates", async (c) => {
   const pending = await c.env.DB.prepare("SELECT id, tab, key, col, value FROM sheet_updates WHERE applied_at IS NULL ORDER BY id LIMIT 200").all();
   return c.json({ ok: true, updates: pending.results });
 });
-app.post("/ingest/v1/digest", async (c) => c.json({ ok: true, ...(await buildDigest(c.env)) }));
+// Romil, 2026-12-04: no daily digest email to his Gmail (escalations reach him as notifications in Claude).
+// The sheet script's old sendDigest trigger gets ok:false and sends nothing. Set DIGEST_EMAIL="on" to bring it back.
+app.post("/ingest/v1/digest", async (c) =>
+  c.env.DIGEST_EMAIL === "on"
+    ? c.json({ ok: true, ...(await buildDigest(c.env)) })
+    : c.json({ ok: false, error: "daily digest email is turned off" }),
+);
 
 app.all("/ingest/*", (c) => c.json({ error: "not found" }, 404));
 app.all("/api/*", (c) => c.json({ error: "not found" }, 404));

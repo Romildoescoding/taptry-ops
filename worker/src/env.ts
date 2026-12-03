@@ -14,6 +14,7 @@ export interface Env {
   APPDB_URL?: string; // secret: ops_ro connection string
   OWNER_EMAIL: string; // where the digest and escalations go
   AI_MODEL?: string;
+  DIGEST_EMAIL?: string; // "on" to send the 9 AM digest email again (off since 2026-12-04)
   LOCAL_DEV?: string; // .dev.vars only
 }
 

@@ -8,7 +8,8 @@
  *
  * Every 5 minutes: pushes changed rows of Leads, Escalations, Nudges and Log to the
  * dashboard, and writes back changes you made there (lead status, escalation sent).
- * Every day at 9:00 IST: sends you the digest email from connect@.
+ * The 9:00 IST digest email was turned off on 2026-12-04 (Romil gets escalations in Claude).
+ * If an older copy of this script still has a sendDigest trigger, delete it in Apps Script > Triggers.
  */
 
 var TABS = ['Leads', 'Escalations', 'Nudges', 'Log'];
@@ -19,7 +20,6 @@ function setup() {
   ScriptApp.getProjectTriggers().forEach(function (t) { ScriptApp.deleteTrigger(t); });
   ScriptApp.newTrigger('pushChanges').timeBased().everyMinutes(5).create();
   ScriptApp.newTrigger('fullSync').timeBased().atHour(3).everyDays(1).inTimezone('Asia/Kolkata').create();
-  ScriptApp.newTrigger('sendDigest').timeBased().atHour(9).nearMinute(0).everyDays(1).inTimezone('Asia/Kolkata').create();
   fullSync();
   Logger.log('Set up. First full sync done.');
 }
@@ -97,8 +97,10 @@ function applyUpdates_() {
   if (done.length) post_('/ingest/v1/sheet-updates', { ack: done });
 }
 
+// Turned off 2026-12-04: the Worker answers ok:false unless DIGEST_EMAIL is "on", so nothing is sent.
 function sendDigest() {
   var d = post_('/ingest/v1/digest', {});
+  if (!d || !d.to || !d.html) return;
   MailApp.sendEmail({ to: d.to, subject: d.subject, htmlBody: d.html, name: 'TapTry Ops' });
 }
 
